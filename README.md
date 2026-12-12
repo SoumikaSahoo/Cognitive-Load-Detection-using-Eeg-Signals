@@ -4,7 +4,7 @@ NeuroLoad is a research prototype for uploading EEG CSV or EDF files, reviewing 
 
 ## Deploy on Vercel
 
-Set the Vercel project's Root Directory to `cognitive-load-detection/vercel-package-no-research-panel`. The folder includes `vercel.json`, a FastAPI serverless entry point at `api/index.py`, static dashboard assets, and pinned runtime dependencies.
+Use the repository root as the Vercel project Root Directory. Vercel detects the FastAPI application in `main.py`; `vercel.json` includes the static assets in the function bundle.
 
 Vercel uploads are limited to 4.2 MB. Model training is disabled on Vercel. No EEG datasets or trained model weights are included. A model prediction appears only after compatible weights and metadata have been trained and installed.
 
@@ -26,3 +26,4 @@ Open `http://127.0.0.1:8000`; API documentation is at `/docs`.
 EDF sampling rates come from the file header. CSV sampling rates are chosen by the user. The backend applies a zero-phase 0.5–30 Hz filter, uses one-second windows with 50% overlap, calculates theta, alpha, and beta band power and ratios, and flags relative amplitude outliers.
 
 The proxy combines log-transformed theta/alpha and beta/alpha ratios, robustly normalizes the results within each recording, and maps them to 0–100 for display. It is not a model probability, calibrated scale, or validated threshold. Proxy scores should not be compared across recordings.
+
