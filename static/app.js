@@ -153,6 +153,14 @@ function renderAnalysis(data) {
   document.querySelector('#session-tag').textContent = recording.filename;
   document.querySelector('#avg-score').innerHTML = `${formatNumber(analysis.average_proxy_score, 1)}<small>/100</small>`;
   document.querySelector('#score-foot').textContent = 'Exploratory relative signal index · not a model prediction';
+  const stress = analysis.exploratory_stress_indicator;
+  const stressAnswer = document.querySelector('#stress-answer');
+  const stressResult = stress?.result === 'Yes' || stress?.result === 'No' ? stress.result : 'Unavailable';
+  stressAnswer.textContent = stressResult;
+  stressAnswer.dataset.state = stressResult.toLowerCase();
+  document.querySelector('#stress-detail').textContent = stress
+    ? `${stress.high_proxy_windows} of ${stress.total_windows} windows reached the relative High proxy band (score ≥65).`
+    : 'The server did not return a stress signal flag for this recording.';
   document.querySelector('#window-count-card').textContent = analysis.window_count;
   document.querySelector('#window-foot').textContent = `${analysis.window_seconds}s windows · ${analysis.overlap_fraction * 100}% overlap`;
   document.querySelector('#duration').innerHTML = `${(recording.duration_seconds / 60).toFixed(1)}<small>min</small>`;
@@ -321,3 +329,4 @@ fetch('/api/health').then(async response => {
   document.querySelector('.side-bottom b').textContent = 'API unavailable';
   document.querySelector('.side-bottom small').textContent = 'Start the analysis backend';
 });
+

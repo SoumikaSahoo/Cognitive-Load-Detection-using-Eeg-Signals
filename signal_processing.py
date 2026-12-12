@@ -102,6 +102,7 @@ def analyze_signal(data: np.ndarray, sample_rate: int) -> dict:
         row["relative_level"] = "High" if score >= 65 else "Elevated" if score >= 55 else "Baseline"
 
     artifact_count = int(sum(flags))
+    high_proxy_windows = int(sum(row["relative_level"] == "High" for row in rows))
     warnings = []
     if artifact_count:
         warnings.append(f"{artifact_count} of {len(rows)} windows had unusually large peak-to-peak amplitudes; flagged for review, not removed.")
@@ -109,7 +110,14 @@ def analyze_signal(data: np.ndarray, sample_rate: int) -> dict:
         "windows": rows,
         "window_count": len(rows),
         "average_proxy_score": round(float(np.mean(scores)), 1),
-        "high_proxy_windows": int(sum(row["relative_level"] == "High" for row in rows)),
+        "high_proxy_windows": high_proxy_windows,
+        "exploratory_stress_indicator": {
+            "result": "Yes" if high_proxy_windows else "No",
+            "high_proxy_windows": high_proxy_windows,
+            "total_windows": len(rows),
+            "rule": "Yes means at least one analysis window reached the relative High proxy band (score >= 65); No means none did.",
+            "limitation": "This is an unvalidated within-recording signal flag. It cannot establish whether the person is stressed.",
+        },
         "mean_theta_alpha": round(float(np.mean([row["theta_alpha"] for row in rows])), 4),
         "mean_beta_alpha": round(float(np.mean([row["beta_alpha"] for row in rows])), 4),
         "artifact_windows": artifact_count,
@@ -119,3 +127,4 @@ def analyze_signal(data: np.ndarray, sample_rate: int) -> dict:
         "overlap_fraction": OVERLAP,
         "bands_hz": {name: [low, high] for name, (low, high) in BANDS.items()},
     }
+

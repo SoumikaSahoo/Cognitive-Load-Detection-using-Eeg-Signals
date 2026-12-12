@@ -51,6 +51,12 @@
       <article class="metric"><div class="metric-label">Analysis windows</div><div class="metric-value" id="window-count-card">—</div><div class="metric-foot" id="window-foot">One-second windows · 50% overlap</div><div class="spark spark-blue">▥</div></article>
     </div>
 
+    <section class="stress-summary" aria-live="polite" aria-labelledby="stress-title">
+      <div><div class="eyebrow">EXPLORATORY SIGNAL FLAG</div><h3 id="stress-title">Stress-related signal pattern?</h3><p id="stress-detail">Analyze a recording to get a yes/no flag based on its relative proxy windows.</p></div>
+      <strong id="stress-answer" class="stress-answer" data-state="pending">Not analyzed</strong>
+      <small>This does not determine whether a person is actually under stress. The proxy rule is not a validated stress test.</small>
+    </section>
+
     <section class="results-grid"><article class="panel chart-panel"><div class="panel-head"><div><h3>Signal trend</h3><p id="chart-subtitle">Choose a measurement after analysis</p></div><label class="chart-select-label" for="chart-metric">View<select id="chart-metric"><option value="proxy_score">Proxy score</option><option value="theta_power">Theta power</option><option value="alpha_power">Alpha power</option><option value="beta_power">Beta power</option><option value="theta_alpha">Theta / Alpha</option><option value="beta_alpha">Beta / Alpha</option></select></label></div><div class="chart-wrap"><canvas id="chart" aria-label="EEG analysis measurement over time"></canvas><div class="chart-empty" id="chart-empty"><span>⌁</span><b>Your signal summary will appear here</b><small>Upload an EEG recording to begin</small></div></div><div class="chart-axis"><span>START</span><span>TIME IN RECORDING</span><span>END</span></div></article>
       <article class="panel insight-panel"><div class="panel-head"><div><h3>Signal markers</h3><p>Mean ratios across analysis windows</p></div><span class="insight-icon">✳</span></div><div class="ratio"><div><span class="ratio-dot purple"></span><span>Theta / Alpha</span></div><b id="theta-ratio">—</b></div><div class="ratio"><div><span class="ratio-dot green"></span><span>Beta / Alpha</span></div><b id="beta-ratio">—</b></div><div class="ratio"><div><span class="ratio-dot blue"></span><span>Windows flagged for review</span></div><b id="artifact-count">—</b></div><div class="insight-callout"><span>✳</span><p id="insight-text">Frequency bands: theta 4–8 Hz, alpha 8–13 Hz, beta 13–30 Hz.</p></div><div class="band-note" id="units-note">Band power uses the square of the input signal units; ratios are unitless.</div></article></section>
 
@@ -67,3 +73,4 @@
 </main>
 <script src="/static/app.js"></script>
 </body></html>
+

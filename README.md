@@ -27,3 +27,6 @@ EDF sampling rates come from the file header. CSV sampling rates are chosen by t
 
 The proxy combines log-transformed theta/alpha and beta/alpha ratios, robustly normalizes the results within each recording, and maps them to 0–100 for display. It is not a model probability, calibrated scale, or validated threshold. Proxy scores should not be compared across recordings.
 
+
+The dashboard's yes/no stress-related flag is an exploratory rule: Yes when at least one one-second window reaches the relative High proxy band (score ≥65), otherwise No. It is not validated against stress ground truth and cannot determine whether a person is actually stressed. No trained stress model weights are included.
+
