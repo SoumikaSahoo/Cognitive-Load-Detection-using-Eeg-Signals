@@ -98,20 +98,16 @@ analyzeButton.addEventListener('click', async () => {
 });
 
 document.querySelector('#sample-rate').addEventListener('change', updateSelectedFile);
-document.querySelector('#dataset-select').addEventListener('change', async () => {
-  updateSelectedFile();
-  if (!lastResult) await loadModelInventory();
-});
+document.querySelector('#dataset-select').addEventListener('change', updateSelectedFile);
 document.querySelector('#chart-metric').addEventListener('change', () => {
   if (lastResult) drawChart(lastResult.window_analysis);
 });
 document.querySelector('#level-filter').addEventListener('change', () => { currentPage = 0; renderTable(); });
 document.querySelector('#page-size').addEventListener('change', () => { currentPage = 0; renderTable(); });
-document.querySelector('#model-table-select').addEventListener('change', () => { currentPage = 0; renderTable(); });
 document.querySelector('#prev-page').addEventListener('click', () => { currentPage = Math.max(0, currentPage - 1); renderTable(); });
 document.querySelector('#next-page').addEventListener('click', () => { currentPage += 1; renderTable(); });
 document.querySelectorAll('.table-panel th').forEach((heading, index) => {
-  const keys = ['window_number', 'start_seconds', 'end_seconds', 'theta_power', 'alpha_power', 'beta_power', 'theta_alpha', 'beta_alpha', 'proxy_score', 'relative_level', 'model_output', 'artifact_flag'];
+  const keys = ['window_number', 'start_seconds', 'end_seconds', 'theta_power', 'alpha_power', 'beta_power', 'theta_alpha', 'beta_alpha', 'proxy_score', 'relative_level', 'artifact_flag'];
   heading.tabIndex = 0;
   heading.setAttribute('role', 'button');
   heading.setAttribute('aria-label', `Sort by ${heading.textContent.trim()}`);
@@ -179,38 +175,8 @@ function renderAnalysis(data) {
     const warningText = data.warnings.join(' ');
     document.querySelector('#insight-text').textContent += ` ${warningText}`;
   }
-  renderModels(data.model_predictions || []);
   renderTable();
   drawChart(windows);
-}
-
-function renderModels(models) {
-  const container = document.querySelector('#model-results');
-  const ordered = ['resnet18_1d', 'vgg16_1d', 'densenet_1d'].map(key => models.find(model => model.architecture === key)).filter(Boolean);
-  container.innerHTML = ordered.map(model => {
-    const prediction = model.status === 'predicted'
-      ? `<div class="prediction-mean">${(model.average_probability * 100).toFixed(1)}% positive probability</div><div class="model-detail">${model.predictions.length} model windows · ${escapeHtml(model.class_labels.join(' / '))}</div>`
-      : `<div class="model-detail">${escapeHtml(model.reason || 'Prediction is not available for this recording.')}</div>`;
-    const metrics = model.metrics ? `<div class="model-metrics">${Object.entries(model.metrics).filter(([key, value]) => ['accuracy', 'precision', 'recall', 'f1', 'auc'].includes(key) && Number.isFinite(value)).map(([key, value]) => `<span>${escapeHtml(key.toUpperCase())} ${(value * 100).toFixed(1)}%</span>`).join('')}</div>` : '';
-    return `<article class="model-card"><div class="model-card-head"><b>${escapeHtml(model.name)}</b><span class="model-state ${escapeHtml(model.status)}">${escapeHtml(model.status.replaceAll('_', ' '))}</span></div>${prediction}${metrics}</article>`;
-  }).join('') || '<article class="model-card"><b>Model outputs</b><span class="model-detail">No compatible trained models are installed.</span></article>';
-  const modelSelect = document.querySelector('#model-table-select');
-  const priorSelection = modelSelect.value;
-  const predicted = ordered.filter(model => model.status === 'predicted');
-  modelSelect.innerHTML = predicted.length
-    ? predicted.map(model => `<option value="${escapeHtml(model.architecture)}">${escapeHtml(model.name)}</option>`).join('')
-    : '<option value="">No compatible model</option>';
-  modelSelect.disabled = predicted.length === 0;
-  if (predicted.some(model => model.architecture === priorSelection)) modelSelect.value = priorSelection;
-}
-
-function predictionForWindow(row) {
-  if (!lastResult) return null;
-  const architecture = document.querySelector('#model-table-select').value;
-  const model = lastResult.model_predictions.find(item => item.architecture === architecture && item.status === 'predicted');
-  if (!model) return null;
-  const center = (row.start_seconds + row.end_seconds) / 2;
-  return model.predictions.find(item => center >= item.start_seconds && center < item.end_seconds) || null;
 }
 
 function filteredRows() {
@@ -220,8 +186,8 @@ function filteredRows() {
   if (filter === 'artifact') rows = rows.filter(row => row.artifact_flag);
   else if (filter !== 'all') rows = rows.filter(row => row.relative_level === filter);
   return rows.sort((a, b) => {
-    const av = sortKey === 'model_output' ? (predictionForWindow(a)?.predicted_label || '') : a[sortKey];
-    const bv = sortKey === 'model_output' ? (predictionForWindow(b)?.predicted_label || '') : b[sortKey];
+    const av = a[sortKey];
+    const bv = b[sortKey];
     if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * sortDirection;
     return String(av).localeCompare(String(bv)) * sortDirection;
   });
@@ -247,7 +213,6 @@ function renderTable() {
     <td>${formatNumber(row.theta_power, 4)}</td><td>${formatNumber(row.alpha_power, 4)}</td><td>${formatNumber(row.beta_power, 4)}</td>
     <td>${formatNumber(row.theta_alpha, 3)}</td><td>${formatNumber(row.beta_alpha, 3)}</td>
     <td class="score-cell">${formatNumber(row.proxy_score, 1)}</td><td><span class="badge ${badgeClass(row.relative_level)}">${escapeHtml(row.relative_level)}</span></td>
-    <td>${(() => { const prediction = predictionForWindow(row); return prediction ? `${escapeHtml(prediction.predicted_label)} · ${(prediction.probability_positive * 100).toFixed(1)}%` : '—'; })()}</td>
     <td class="${row.artifact_flag ? 'quality-flag' : 'quality-ok'}">${row.artifact_flag ? 'Review' : 'OK'}</td>
   </tr>`).join('');
 }
@@ -302,28 +267,16 @@ function drawChart(rows) {
   context.lineWidth = 2; context.lineJoin = 'round'; context.stroke();
 }
 
-async function loadModelInventory() {
-  try {
-    const selected = document.querySelector('#dataset-select').value;
-    const response = await fetch(`/api/models?dataset=${encodeURIComponent(selected)}`);
-    if (!response.ok) return;
-    const data = await response.json();
-    const inventory = Object.values(data.models || {}).flat();
-    if (inventory.length) renderModels(inventory);
-  } catch { /* Signal analysis remains available if the model inventory cannot load. */ }
-}
-
 window.addEventListener('resize', () => { if (lastResult) drawChart(lastResult.window_analysis); });
 fetch('/api/health').then(async response => {
   if (!response.ok) throw new Error('API unavailable');
   const health = await response.json();
   document.querySelector('.api-status').innerHTML = '<i></i> API connected';
   document.querySelector('.side-bottom b').textContent = health.platform === 'vercel' ? 'Hosted analysis' : 'Analysis service';
-  document.querySelector('.side-bottom small').textContent = health.training_enabled ? 'Model training enabled' : 'Signal analysis ready';
+  document.querySelector('.side-bottom small').textContent = 'Signal analysis ready';
   maxUploadBytes = health.max_upload_bytes || maxUploadBytes;
   document.querySelector('#upload-limit').textContent = `CSV OR EDF · UP TO ${(maxUploadBytes / 1024 / 1024).toFixed(1)} MB`;
   updateSelectedFile();
-  loadModelInventory();
 }).catch(() => {
   document.querySelector('.api-status').innerHTML = '<i style="background:#d99158"></i> API unavailable';
   document.querySelector('.side-bottom b').textContent = 'API unavailable';
