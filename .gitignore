@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+data/
+models/
+*.keras
+*.edf
+*.csv
+*.set
+*.vhdr
+*.eeg
+*.vmrk
+.env
+.env.*
+!.env.example
+.vercel/
+*.zip

@@ -1,0 +1,11 @@
+.venv
+__pycache__
+data
+models
+*.zip
+*.csv
+*.edf
+*.set
+*.vhdr
+*.eeg
+*.vmrk

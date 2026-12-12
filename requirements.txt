@@ -1,0 +1,7 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+python-multipart==0.0.20
+numpy==1.26.4
+pandas==2.2.3
+pyEDFlib==0.1.42
+scipy==1.14.1

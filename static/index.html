@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8fb"><meta name="description" content="NeuroLoad research dashboard for exploratory EEG signal analysis.">
+  <title>NeuroLoad · EEG Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css"><link rel="stylesheet" href="/static/datasets.css">
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="#overview"><span class="brand-mark">N</span><span>NeuroLoad<small>EEG ANALYTICS</small></span></a>
+  <div class="nav-label">WORKSPACE</div>
+  <a class="nav active" href="#overview"><span>▦</span> Overview</a>
+  <a class="nav" href="#analysis"><span>⌁</span> Signal analysis</a>
+  <a class="nav" href="#models"><span>◈</span> Model predictions</a>
+  <a class="nav" href="#datasets"><span>◎</span> Dataset information</a>
+  <a class="nav" href="#about"><span>ⓘ</span> About project</a>
+  <div class="side-bottom"><div class="pulse-dot"></div><div><b>Analysis service</b><small>Checking connection…</small></div></div>
+</aside>
+<main>
+  <header><div class="crumb">NeuroLoad <span>/</span> <b>Overview</b></div><div class="header-right"><span class="api-status"><i></i> Checking API</span><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark mode</span></button><div class="avatar" aria-hidden="true">N</div></div></header>
+  <section class="page" id="overview">
+    <div class="welcome"><div><div class="eyebrow">EEG SIGNAL EXPLORATION · RESEARCH PREVIEW</div><h1>See the signal.<br><em>Understand the pattern.</em></h1><p>Analyze EEG recordings, inspect frequency bands, and review optional trained-model outputs.</p></div><div class="orb" aria-hidden="true"><div class="orb-core"></div><span class="orb-ring ring-one"></span><span class="orb-ring ring-two"></span><span class="orb-wave">∿</span></div></div>
+
+    <section class="upload-card" id="analysis" aria-labelledby="upload-title">
+      <div class="upload-top"><div><div class="eyebrow">NEW ANALYSIS</div><h2 id="upload-title">Analyze a recording</h2><p>Choose an EEG file to calculate signal summaries and check for compatible trained models.</p></div><span class="format-pill" id="upload-limit">CSV OR EDF · UP TO 20 MB</span></div>
+      <div class="upload-row">
+        <label class="dropzone" id="dropzone" for="file-input"><input id="file-input" type="file" accept=".csv,.edf,text/csv,application/octet-stream"><span class="upload-icon">↑</span><span class="drop-title" id="file-label">Drop your EEG file here</span><span class="drop-caption">or <u>browse files</u> · CSV or EDF</span></label>
+        <div class="upload-controls">
+          <label for="dataset-select">Dataset</label><div class="select-wrap"><select id="dataset-select"><option value="auto">Detect from file</option><option value="sam40">SAM40 · CSV</option><option value="eegmat">EEGMAT · EDF</option></select><span>⌄</span></div>
+          <label for="sample-rate">CSV sampling rate</label><div class="select-wrap"><select id="sample-rate"><option value="128" selected>128 Hz</option><option value="250">250 Hz</option><option value="256">256 Hz</option><option value="500">500 Hz</option><option value="512">512 Hz</option><option value="1000">1000 Hz</option></select><span>⌄</span></div>
+          <button id="analyze-btn" class="primary" disabled>Analyze recording <span>→</span></button><div class="secure-note">EEG is uploaded to the configured analysis server</div>
+        </div>
+      </div>
+      <div id="error" class="error" role="alert" hidden></div><div id="progress" class="progress" aria-live="polite" hidden><span></span>Filtering signal and calculating window summaries…</div>
+      <div class="upload-meta" id="upload-meta" hidden></div>
+    </section>
+
+    <section class="source-strip" id="datasets" aria-labelledby="datasets-title"><div class="source-heading"><div class="eyebrow">DATA SOURCES</div><h2 id="datasets-title">Supported research datasets</h2><span>Use recordings you are authorized to access.</span></div>
+      <a class="source-card" href="https://figshare.com/articles/dataset/SAM_40_Dataset_of_40_Subject_EEG_Recordings_to_Monitor_the_Induced-Stress_while_performing_Stroop_Color-Word_Test_Arithmetic_Task_and_Mirror_Image_Recognition_Task/14562090/1" target="_blank" rel="noopener"><span class="source-tag">SAM40</span><b>EEG from four task conditions</b><small>40 participants · 32 channels · 128 Hz</small><span class="source-link">Open dataset ↗</span></a>
+      <a class="source-card" href="https://physionet.org/content/eegmat/1.0.0/" target="_blank" rel="noopener"><span class="source-tag physio">EEGMAT</span><b>Mental arithmetic · EDF</b><small>36 participants · 23 channels · native rate from EDF</small><span class="source-link">Open PhysioNet ↗</span></a>
+    </section>
+
+    <section class="section-title"><div><div class="eyebrow">ANALYSIS SESSION</div><h2>Signal overview</h2></div><span class="empty-tag" id="session-tag">WAITING FOR RECORDING</span></section>
+    <div class="metrics" id="metrics">
+      <article class="metric"><div class="metric-label">Average proxy score <span title="Exploratory, within-recording index; not clinically validated">ⓘ</span></div><div class="metric-value" id="avg-score">—<small>/100</small></div><div class="metric-foot" id="score-foot">No trained-model result is shown here</div><div class="spark spark-purple">⌁</div></article>
+      <article class="metric"><div class="metric-label">Recording duration</div><div class="metric-value" id="duration">—<small>min</small></div><div class="metric-foot">EEG signal length</div><div class="spark spark-green">↗</div></article>
+      <article class="metric"><div class="metric-label">EEG channels</div><div class="metric-value" id="channels">—</div><div class="metric-foot">Detected from the recording</div><div class="spark spark-amber">◌</div></article>
+      <article class="metric"><div class="metric-label">Analysis windows</div><div class="metric-value" id="window-count-card">—</div><div class="metric-foot" id="window-foot">One-second windows · 50% overlap</div><div class="spark spark-blue">▥</div></article>
+    </div>
+
+    <section class="results-grid"><article class="panel chart-panel"><div class="panel-head"><div><h3>Signal trend</h3><p id="chart-subtitle">Choose a measurement after analysis</p></div><label class="chart-select-label" for="chart-metric">View<select id="chart-metric"><option value="proxy_score">Proxy score</option><option value="theta_power">Theta power</option><option value="alpha_power">Alpha power</option><option value="beta_power">Beta power</option><option value="theta_alpha">Theta / Alpha</option><option value="beta_alpha">Beta / Alpha</option></select></label></div><div class="chart-wrap"><canvas id="chart" aria-label="EEG analysis measurement over time"></canvas><div class="chart-empty" id="chart-empty"><span>⌁</span><b>Your signal summary will appear here</b><small>Upload an EEG recording to begin</small></div></div><div class="chart-axis"><span>START</span><span>TIME IN RECORDING</span><span>END</span></div></article>
+      <article class="panel insight-panel"><div class="panel-head"><div><h3>Signal markers</h3><p>Mean ratios across analysis windows</p></div><span class="insight-icon">✳</span></div><div class="ratio"><div><span class="ratio-dot purple"></span><span>Theta / Alpha</span></div><b id="theta-ratio">—</b></div><div class="ratio"><div><span class="ratio-dot green"></span><span>Beta / Alpha</span></div><b id="beta-ratio">—</b></div><div class="ratio"><div><span class="ratio-dot blue"></span><span>Windows flagged for review</span></div><b id="artifact-count">—</b></div><div class="insight-callout"><span>✳</span><p id="insight-text">Frequency bands: theta 4–8 Hz, alpha 8–13 Hz, beta 13–30 Hz.</p></div><div class="band-note" id="units-note">Band power uses the square of the input signal units; ratios are unitless.</div></article></section>
+
+    <section class="panel model-panel" id="models"><div class="panel-head"><div><div class="eyebrow">OPTIONAL CLASSIFIERS</div><h3>Deep-learning predictions</h3><p>Each result appears only when compatible trained weights are installed.</p></div><span class="window-count">MODEL OUTPUTS ARE SEPARATE FROM PROXY</span></div><div class="model-grid" id="model-results"><article class="model-card"><b>ResNet18-1D</b><span>Waiting for analysis</span></article><article class="model-card"><b>VGG16-1D</b><span>Waiting for analysis</span></article><article class="model-card"><b>DenseNet-1D</b><span>Waiting for analysis</span></article></div><p class="band-note">No research-paper accuracy is treated as a live prediction. Evaluation metrics are shown only when a local training run saved them.</p></section>
+
+    <section class="panel table-panel"><div class="panel-head"><div><h3>Window-level analysis</h3><p id="window-description">One-second windows with 50% overlap</p></div><span class="window-count" id="window-count">0 WINDOWS</span></div>
+      <div class="table-tools"><label>Filter level <select id="level-filter"><option value="all">All windows</option><option value="Baseline">Baseline</option><option value="Elevated">Elevated</option><option value="High">High</option><option value="artifact">Flagged for review</option></select></label><label>Model output <select id="model-table-select"><option value="">No compatible model</option></select></label><label>Rows <select id="page-size"><option>10</option><option selected>25</option><option>50</option></select></label><span id="page-summary">No analysis yet</span><div><button id="prev-page" type="button" disabled>← Previous</button><button id="next-page" type="button" disabled>Next →</button></div></div>
+      <div class="table-scroll"><table><thead><tr><th>NO.</th><th>START</th><th>END</th><th>THETA POWER</th><th>ALPHA POWER</th><th>BETA POWER</th><th>THETA / ALPHA</th><th>BETA / ALPHA</th><th>PROXY /100</th><th>LEVEL</th><th>MODEL OUTPUT</th><th>QUALITY</th></tr></thead><tbody id="window-rows"><tr><td colspan="12" class="table-empty">Your analysis will appear here</td></tr></tbody></table></div>
+    </section>
+
+    <section class="panel about-panel" id="about"><div class="eyebrow">HOW TO READ THIS DASHBOARD</div><h3>Exploratory signal analysis, with limitations shown</h3><div class="about-grid"><p><b>Preprocessing</b><br>Non-finite CSV values are replaced with channel medians. A zero-phase Butterworth filter keeps 0.5–30 Hz signal content. EDF channel rates are read from the file; the app does not silently convert 500 Hz recordings to 128 Hz.</p><p><b>Proxy score</b><br>The score is calculated relative to windows in the same recording from theta/alpha and beta/alpha ratios. It is not trained against dataset labels and is not a validated cognitive-load or stress measure.</p><p><b>Artifacts</b><br>Unusually large peak-to-peak windows are flagged for review, not deleted. ICA is not applied because the current pipeline cannot identify artifact components reliably.</p><p><b>Privacy and deployment</b><br>On the hosted site, recordings are sent to the hosted analysis API for processing. Do not upload identifiable or sensitive EEG without permission and an appropriate data-handling arrangement.</p></div><p class="disclaimer">Research prototype only · Not for diagnosis, treatment, or high-impact decisions.</p></section>
+    <footer><span>NeuroLoad <b>·</b> EEG Analytics</span><span>Research preview · Exploratory use only</span></footer>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body></html>
