@@ -148,7 +148,7 @@ function renderAnalysis(data) {
   const windows = data.window_analysis || [];
   document.querySelector('#session-tag').textContent = recording.filename;
   document.querySelector('#avg-score').innerHTML = `${formatNumber(analysis.average_proxy_score, 1)}<small>/100</small>`;
-  document.querySelector('#score-foot').textContent = 'Exploratory relative signal index · not a model prediction';
+  document.querySelector('#score-foot').textContent = 'Relative score for this recording';
   const stress = analysis.exploratory_stress_indicator;
   const stressAnswer = document.querySelector('#stress-answer');
   const stressResult = stress?.result === 'Yes' || stress?.result === 'No' ? stress.result : 'Unavailable';
@@ -156,7 +156,7 @@ function renderAnalysis(data) {
   stressAnswer.dataset.state = stressResult.toLowerCase();
   document.querySelector('#stress-detail').textContent = stress
     ? `${stress.high_proxy_windows} of ${stress.total_windows} windows reached the relative High proxy band (score ≥65).`
-    : 'The server did not return a stress signal flag for this recording.';
+    : 'No stress signal flag available.';
   document.querySelector('#window-count-card').textContent = analysis.window_count;
   document.querySelector('#window-foot').textContent = `${analysis.window_seconds}s windows · ${analysis.overlap_fraction * 100}% overlap`;
   document.querySelector('#duration').innerHTML = `${(recording.duration_seconds / 60).toFixed(1)}<small>min</small>`;
@@ -164,8 +164,6 @@ function renderAnalysis(data) {
   document.querySelector('#theta-ratio').textContent = formatNumber(analysis.mean_theta_alpha, 4);
   document.querySelector('#beta-ratio').textContent = formatNumber(analysis.mean_beta_alpha, 4);
   document.querySelector('#artifact-count').textContent = analysis.artifact_windows;
-  document.querySelector('#insight-text').textContent = `${data.dataset.name} · ${analysis.score_definition}`;
-  document.querySelector('#units-note').textContent = `Input signal units: ${recording.signal_units}. Band powers use squared input units; ratios are unitless.`;
   document.querySelector('#chart-empty').hidden = windows.length > 0;
   document.querySelector('#window-count').textContent = `${analysis.window_count} WINDOWS`;
   document.querySelector('#window-description').textContent = `${analysis.window_seconds}s signal windows · ${analysis.overlap_fraction * 100}% overlap · Butterworth 0.5–30 Hz`;
