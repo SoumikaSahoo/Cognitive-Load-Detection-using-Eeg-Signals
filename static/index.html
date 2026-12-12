@@ -15,7 +15,6 @@
   <a class="nav active" href="#overview"><span>▦</span> Overview</a>
   <a class="nav" href="#analysis"><span>⌁</span> Signal analysis</a>
   <a class="nav" href="#datasets"><span>◎</span> Dataset information</a>
-  <a class="nav" href="#about"><span>ⓘ</span> About project</a>
   <div class="side-bottom"><div class="pulse-dot"></div><div><b>Analysis service</b><small>Checking connection…</small></div></div>
 </aside>
 <main>
@@ -30,33 +29,33 @@
         <div class="upload-controls">
           <label for="dataset-select">Dataset</label><div class="select-wrap"><select id="dataset-select"><option value="auto">Detect from file</option><option value="sam40">SAM40 · CSV</option><option value="eegmat">EEGMAT · EDF</option></select><span>⌄</span></div>
           <label for="sample-rate">CSV sampling rate</label><div class="select-wrap"><select id="sample-rate"><option value="128" selected>128 Hz</option><option value="250">250 Hz</option><option value="256">256 Hz</option><option value="500">500 Hz</option><option value="512">512 Hz</option><option value="1000">1000 Hz</option></select><span>⌄</span></div>
-          <button id="analyze-btn" class="primary" disabled>Analyze recording <span>→</span></button><div class="secure-note">EEG is uploaded to the configured analysis server</div>
+          <button id="analyze-btn" class="primary" disabled>Analyze recording <span>→</span></button><div class="secure-note">EEG file is sent to the analysis service</div>
         </div>
       </div>
       <div id="error" class="error" role="alert" hidden></div><div id="progress" class="progress" aria-live="polite" hidden><span></span>Filtering signal and calculating window summaries…</div>
       <div class="upload-meta" id="upload-meta" hidden></div>
     </section>
 
-    <section class="source-strip" id="datasets" aria-labelledby="datasets-title"><div class="source-heading"><div class="eyebrow">DATA SOURCES</div><h2 id="datasets-title">Supported research datasets</h2><span>Use recordings you are authorized to access.</span></div>
+    <section class="source-strip" id="datasets" aria-labelledby="datasets-title"><div class="source-heading"><div class="eyebrow">DATA SOURCES</div><h2 id="datasets-title">Supported research datasets</h2></div>
       <a class="source-card" href="https://figshare.com/articles/dataset/SAM_40_Dataset_of_40_Subject_EEG_Recordings_to_Monitor_the_Induced-Stress_while_performing_Stroop_Color-Word_Test_Arithmetic_Task_and_Mirror_Image_Recognition_Task/14562090/1" target="_blank" rel="noopener"><span class="source-tag">SAM40</span><b>EEG from four task conditions</b><small>40 participants · 32 channels · 128 Hz</small><span class="source-link">Open dataset ↗</span></a>
       <a class="source-card" href="https://physionet.org/content/eegmat/1.0.0/" target="_blank" rel="noopener"><span class="source-tag physio">EEGMAT</span><b>Mental arithmetic · EDF</b><small>36 participants · 23 channels · native rate from EDF</small><span class="source-link">Open PhysioNet ↗</span></a>
     </section>
 
     <section class="section-title"><div><div class="eyebrow">ANALYSIS SESSION</div><h2>Signal overview</h2></div><span class="empty-tag" id="session-tag">WAITING FOR RECORDING</span></section>
     <div class="metrics" id="metrics">
-      <article class="metric"><div class="metric-label">Average proxy score <span title="Exploratory, within-recording index; not clinically validated">ⓘ</span></div><div class="metric-value" id="avg-score">—<small>/100</small></div><div class="metric-foot" id="score-foot">Relative signal summary for this recording</div><div class="spark spark-purple">⌁</div></article>
+      <article class="metric"><div class="metric-label">Average proxy score </div><div class="metric-value" id="avg-score">—<small>/100</small></div><div class="metric-foot" id="score-foot">Relative signal summary for this recording</div><div class="spark spark-purple">⌁</div></article>
       <article class="metric"><div class="metric-label">Recording duration</div><div class="metric-value" id="duration">—<small>min</small></div><div class="metric-foot">EEG signal length</div><div class="spark spark-green">↗</div></article>
       <article class="metric"><div class="metric-label">EEG channels</div><div class="metric-value" id="channels">—</div><div class="metric-foot">Detected from the recording</div><div class="spark spark-amber">◌</div></article>
       <article class="metric"><div class="metric-label">Analysis windows</div><div class="metric-value" id="window-count-card">—</div><div class="metric-foot" id="window-foot">One-second windows · 50% overlap</div><div class="spark spark-blue">▥</div></article>
     </div>
 
     <section class="stress-summary" aria-live="polite" aria-labelledby="stress-title">
-      <div><div class="eyebrow">EXPLORATORY SIGNAL FLAG</div><h3 id="stress-title">Stress-related signal pattern?</h3><p id="stress-detail">Analyze a recording to get a yes/no flag based on its relative proxy windows.</p></div>
+      <div><div class="eyebrow">SIGNAL SUMMARY</div><h3 id="stress-title">Stress-related signal flag</h3><p id="stress-detail">No recording analyzed yet.</p></div>
       <strong id="stress-answer" class="stress-answer" data-state="pending">Not analyzed</strong>
-      <small>This does not determine whether a person is actually under stress. The proxy rule is not a validated stress test.</small>
+      <small>Experimental indicator only; not a clinical stress assessment.</small>
     </section>
 
-    <section class="results-grid"><article class="panel chart-panel"><div class="panel-head"><div><h3>Signal trend</h3><p id="chart-subtitle">Choose a measurement after analysis</p></div><label class="chart-select-label" for="chart-metric">View<select id="chart-metric"><option value="proxy_score">Proxy score</option><option value="theta_power">Theta power</option><option value="alpha_power">Alpha power</option><option value="beta_power">Beta power</option><option value="theta_alpha">Theta / Alpha</option><option value="beta_alpha">Beta / Alpha</option></select></label></div><div class="chart-wrap"><canvas id="chart" aria-label="EEG analysis measurement over time"></canvas><div class="chart-empty" id="chart-empty"><span>⌁</span><b>Your signal summary will appear here</b><small>Upload an EEG recording to begin</small></div></div><div class="chart-axis"><span>START</span><span>TIME IN RECORDING</span><span>END</span></div></article>
+    <section class="results-grid"><article class="panel chart-panel"><div class="panel-head"><div><h3>Signal trend</h3><p id="chart-subtitle">Choose a measurement after analysis</p></div><label class="chart-select-label" for="chart-metric">View<select id="chart-metric"><option value="proxy_score">Proxy score</option><option value="theta_power">Theta power</option><option value="alpha_power">Alpha power</option><option value="beta_power">Beta power</option><option value="theta_alpha">Theta / Alpha</option><option value="beta_alpha">Beta / Alpha</option></select></label></div><div class="chart-wrap"><canvas id="chart" aria-label="EEG analysis measurement over time"></canvas><div class="chart-empty" id="chart-empty"><span>⌁</span><b>Your signal summary will appear here</b><small>No signal data yet</small></div></div><div class="chart-axis"><span>START</span><span>TIME IN RECORDING</span><span>END</span></div></article>
       <article class="panel insight-panel"><div class="panel-head"><div><h3>Signal markers</h3><p>Mean ratios across analysis windows</p></div><span class="insight-icon">✳</span></div><div class="ratio"><div><span class="ratio-dot purple"></span><span>Theta / Alpha</span></div><b id="theta-ratio">—</b></div><div class="ratio"><div><span class="ratio-dot green"></span><span>Beta / Alpha</span></div><b id="beta-ratio">—</b></div><div class="ratio"><div><span class="ratio-dot blue"></span><span>Windows flagged for review</span></div><b id="artifact-count">—</b></div><div class="insight-callout"><span>✳</span><p id="insight-text">Frequency bands: theta 4–8 Hz, alpha 8–13 Hz, beta 13–30 Hz.</p></div><div class="band-note" id="units-note">Band power uses the square of the input signal units; ratios are unitless.</div></article></section>
 
 
@@ -65,8 +64,7 @@
       <div class="table-scroll"><table><thead><tr><th>NO.</th><th>START</th><th>END</th><th>THETA POWER</th><th>ALPHA POWER</th><th>BETA POWER</th><th>THETA / ALPHA</th><th>BETA / ALPHA</th><th>PROXY /100</th><th>LEVEL</th><th>QUALITY</th></tr></thead><tbody id="window-rows"><tr><td colspan="11" class="table-empty">Your analysis will appear here</td></tr></tbody></table></div>
     </section>
 
-    <section class="panel about-panel" id="about"><div class="eyebrow">HOW TO READ THIS DASHBOARD</div><h3>Exploratory signal analysis, with limitations shown</h3><div class="about-grid"><p><b>Preprocessing</b><br>Non-finite CSV values are replaced with channel medians. A zero-phase Butterworth filter keeps 0.5–30 Hz signal content. EDF channel rates are read from the file; the app does not silently convert 500 Hz recordings to 128 Hz.</p><p><b>Proxy score</b><br>The score is calculated relative to windows in the same recording from theta/alpha and beta/alpha ratios. It is not trained against dataset labels and is not a validated cognitive-load or stress measure.</p><p><b>Artifacts</b><br>Unusually large peak-to-peak windows are flagged for review, not deleted. ICA is not applied because the current pipeline cannot identify artifact components reliably.</p><p><b>Privacy and deployment</b><br>On the hosted site, recordings are sent to the hosted analysis API for processing. Do not upload identifiable or sensitive EEG without permission and an appropriate data-handling arrangement.</p></div><p class="disclaimer">Research prototype only · Not for diagnosis, treatment, or high-impact decisions.</p></section>
-    <footer><span>NeuroLoad <b>·</b> EEG Analytics</span><span>Research preview · Exploratory use only</span></footer>
+    <footer><span>NeuroLoad <b>·</b> EEG Analytics</span><span>EEG signal analytics</span></footer>
   </section>
 </main>
 <script src="/static/app.js"></script>
